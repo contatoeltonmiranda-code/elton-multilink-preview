@@ -3,7 +3,7 @@
    - fontes ........ Bevenida sem A + A da Libre Caslon (size-adjust 103.1%) + algarismos Libre Caslon + Montserrat: Sandro PFA / Caroline / Ana links
    - paleta ........ preto profundo + ouro escovado (pedido do Elton 14/12); ouro e botao em pilula metalica = latao do Sandro (--latao/.btn), brilho da Caroline
    - .a-nome ....... nome em serifa com 2a linha recuada e em cor: Sandro (.hero__titulo em)
-   - .a-retrato .... arco 999px 999px 26px 26px + mascara + contorno deslocado + nome vazado: Caroline (.retrato)
+   - .a-retrato .... arco 999px 999px 26px 26px + mascara + contorno deslocado: Caroline (nome vazado tirado 14/12 a pedido do Elton) (.retrato)
    - .a-faixa ...... faixa com frases em loop e selo a girar no meio: Caroline (hero .aba__trilho + .selo--faixa)
    - .a-card ....... gradiente + linha 1px + raio 18 + filete de 58px no topo + borda que acende: Sandro (.card / .card__aba)
    - .a-plano ...... numero grande em serifa: Sandro (.mod__num)
@@ -82,9 +82,6 @@ svg{display:block}
 .a-retrato__m img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .a-retrato::after{content:"";position:absolute;z-index:0;inset:-12px -12px 24% -12px;border-radius:999px 999px 0 0;
   border:1px solid var(--linha-ouro);border-bottom:0;pointer-events:none}
-.a-retrato__nome{position:absolute;z-index:0;left:50%;top:58%;transform:translate(-50%,-50%);
-  font-family:var(--serif);font-style:italic;font-size:clamp(5.2rem,2rem + 16vw,13rem);line-height:1;white-space:nowrap;
-  color:rgba(232,214,170,.04);-webkit-text-stroke:1px rgba(212,174,92,.3);pointer-events:none;user-select:none}
 .a-nome{display:flex;flex-direction:column;align-items:center;margin-top:-30px;position:relative;z-index:2;
   font-size:clamp(3.1rem,1.6rem + 6.4vw,6rem);line-height:.98}
 .a-nome__2{color:var(--ouro-cl)}
@@ -220,7 +217,6 @@ html.js .a-card.rv.in:hover{transform:translateY(-2px);transition-delay:0ms}
   .a-selos{margin-top:40px;width:auto;display:flex;border:0;gap:0}
   .a-selos li{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:2px 26px;border:0;border-left:1px solid var(--linha)}
   .a-selos li:first-child{padding-left:0;border-left:0}
-  .a-retrato__nome{top:62%}
   .a-faixa{height:64px;--s:128px}
   .a-fx--contorno{right:4%;top:-14%;width:640px}
   .a-portas{grid-template-columns:1fr 1fr;gap:40px;padding:120px 0 120px;align-items:start}
