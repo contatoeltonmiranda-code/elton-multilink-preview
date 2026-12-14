@@ -43,6 +43,36 @@ svg{display:block}
 /* ---------- HERO */
 .a-hero{position:relative;isolation:isolate;overflow:clip;
   background:radial-gradient(120% 80% at 78% 30%,var(--p) 0%,var(--pp) 46%,var(--noite) 100%)}
+/* textura e formas do hero (sem imagem extra, sem filtro de blur):
+   - grao ......... Sandro body::after (tile de grao a 256px); aqui SVG de pontos claros feTurbulence em data URI base64 (<1 KB) no lugar do webp de 144 KB
+   - grade ........ Sandro .hero__grade (linhas finas com mascara radial)
+   - formas ....... Ana .top::before/::after (manchas organicas de raio irregular) + contorno organico (Ana .portrait::before)
+   - luz difusa ... gradientes radiais petroleo; cobre so como calor muito baixo, nada de glow */
+.a-hero__fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.a-hero__fx::before{content:"";position:absolute;inset:0;opacity:.5;
+  background:linear-gradient(rgba(244,239,228,.07) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(244,239,228,.07) 1px,transparent 1px) 0 0/64px 64px;
+  -webkit-mask-image:radial-gradient(52% 58% at 22% 40%,#000 0%,transparent 72%);mask-image:radial-gradient(52% 58% at 22% 40%,#000 0%,transparent 72%)}
+.a-fx{position:absolute;display:block}
+.a-fx--luz{width:min(70vw,880px);aspect-ratio:1;left:-22%;top:-38%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(38,104,120,.42),rgba(26,84,100,.16) 55%,transparent 100%);animation:deriva 34s var(--ease) infinite alternate}
+.a-fx--forma{width:min(58vw,620px);aspect-ratio:1.15;left:-12%;bottom:-30%;border-radius:42% 58% 63% 37% / 41% 44% 56% 59%;
+  background:linear-gradient(150deg,rgba(26,84,100,.34),rgba(13,54,68,.08) 58%,transparent 82%);animation:deriva-2 46s ease-in-out infinite alternate}
+.a-fx--cobre{width:min(48vw,560px);aspect-ratio:1;right:-8%;top:8%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(166,111,83,.13),rgba(166,111,83,.04) 60%,transparent 100%);animation:deriva 52s ease-in-out -12s infinite alternate-reverse}
+.a-fx--contorno{width:min(92vw,560px);aspect-ratio:1;right:max(-34vw,-150px);top:-22%;border-radius:58% 42% 38% 62% / 52% 61% 39% 48%;
+  border:1px solid rgba(201,150,122,.16);animation:gira 120s linear infinite}
+.a-fx--contorno::after{content:"";position:absolute;inset:9%;border-radius:inherit;border:1px solid rgba(244,239,228,.06);transform:rotate(24deg)}
+@keyframes deriva{to{transform:translate3d(8%,6%,0) scale(1.08)}}
+@keyframes deriva-2{to{transform:translate3d(6%,-7%,0) rotate(14deg)}}
+@media (max-width:959px){
+  .a-hero__fx::before{-webkit-mask-image:radial-gradient(70% 34% at 50% 74%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 34% at 50% 74%,#000 0%,transparent 75%)}
+  .a-fx--luz{width:120vw;left:-50%;top:-12%}
+  .a-fx--forma{width:110vw;left:-44%;bottom:-6%}
+  .a-fx--cobre{width:90vw;right:-40%;top:auto;bottom:6%}
+  .a-fx--contorno{width:118vw;right:-62vw;top:46%}
+}
+.a-hero::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.14;
+  background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSdnJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjknIG51bU9jdGF2ZXM9JzInIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9JzAgMCAwIDAgMSAwIDAgMCAwIDEgMCAwIDAgMCAxIDMuNCAwIDAgMCAtMS41NScvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScxODAnIGhlaWdodD0nMTgwJyBmaWx0ZXI9J3VybCgjZyknLz48L3N2Zz4=") repeat;background-size:180px}
 .a-hero__in{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;padding:34px 0 82px;gap:6px}
 .a-hero__txt{display:flex;flex-direction:column;align-items:center}
 .a-retrato{order:-1;position:relative;margin:0;width:min(66vw,260px)}
@@ -65,15 +95,20 @@ svg{display:block}
 .a-selos b{font-family:var(--serif);font-weight:400;font-size:1.45rem;line-height:1.1;color:var(--marfim)}
 .a-selos span{font-size:.875rem;line-height:1.4;color:var(--marfim-2)}
 
-/* ---------- FAIXA com selo (Caroline hero) */
-.a-faixa{position:relative;z-index:3;height:56px;display:flex;align-items:center;overflow-x:clip;overflow-y:visible;
+/* ---------- FAIXA com selo (Caroline hero)
+   loop continuo: trilho = 2 grupos identicos (frases x4 cada, ~3550 px), translateX(-50%) cai exatamente no inicio do 2o grupo.
+   texto some em degrade antes do selo (mascara com vao no centro), nunca cortado a seco. */
+.a-faixa{--s:112px;--vao:calc(var(--s) / 2 + 10px);position:relative;z-index:3;height:56px;
   background:linear-gradient(180deg,#1B4651,var(--petroleo));border-block:1px solid rgba(201,150,122,.22)}
-.a-faixa__trilho{display:flex;align-items:center;gap:22px;width:max-content;padding-left:22px;animation:trilho 46s linear infinite;
-  font-size:.75rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--marfim);white-space:nowrap;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.a-faixa__trilho b{font-weight:400;color:var(--cobre-cl);font-size:1rem;letter-spacing:0}
-@keyframes trilho{to{transform:translateX(-50%)}}
-.a-selo{--s:112px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--s);height:var(--s);border-radius:50%;
+.a-faixa__vista{position:absolute;inset:0;display:flex;align-items:center;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 32px,#000 calc(50% - var(--vao) - 46px),transparent calc(50% - var(--vao)),transparent calc(50% + var(--vao)),#000 calc(50% + var(--vao) + 46px),#000 calc(100% - 32px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 32px,#000 calc(50% - var(--vao) - 46px),transparent calc(50% - var(--vao)),transparent calc(50% + var(--vao)),#000 calc(50% + var(--vao) + 46px),#000 calc(100% - 32px),transparent 100%)}
+.a-faixa__trilho{display:flex;flex:none;width:max-content;animation:trilho 184s linear infinite;will-change:transform}
+.a-faixa__grupo{display:flex;flex:none;align-items:center;gap:22px;padding-right:22px;
+  font-size:.75rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--marfim);white-space:nowrap}
+.a-faixa__grupo b{font-weight:400;color:var(--cobre-cl);font-size:1rem;letter-spacing:0}
+@keyframes trilho{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.a-selo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--s);height:var(--s);border-radius:50%;
   display:grid;place-items:center;color:var(--marfim);
   background:radial-gradient(circle at 50% 32%,#21505B 0%,var(--noite) 70%);
   box-shadow:0 0 0 1px rgba(201,150,122,.38),0 0 0 6px rgba(6,27,35,.5),0 22px 40px -18px rgba(0,0,0,.8)}
@@ -186,8 +221,8 @@ html.js .a-card.rv.in:hover{transform:translateY(-2px);transition-delay:0ms}
   .a-selos li{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:2px 26px;border:0;border-left:1px solid var(--linha)}
   .a-selos li:first-child{padding-left:0;border-left:0}
   .a-retrato__nome{top:62%}
-  .a-faixa{height:64px}
-  .a-selo{--s:128px}
+  .a-faixa{height:64px;--s:128px}
+  .a-fx--contorno{right:4%;top:-14%;width:640px}
   .a-portas{grid-template-columns:1fr 1fr;gap:40px;padding:120px 0 120px;align-items:start}
   .a-card{grid-template-columns:1fr auto;align-items:center;column-gap:20px;padding:28px 26px}
   .a-card__acao{justify-self:end}
@@ -207,6 +242,7 @@ html.js .a-card.rv.in:hover{transform:translateY(-2px);transition-delay:0ms}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .a-faixa__trilho{transform:none}
+  .a-fx{transform:none}
 }
 /* polish v3b */
 .a-selos b{white-space:nowrap}
